@@ -50,6 +50,18 @@ namespace Riskified.SDK.Tests.Model
         }
 
         [Fact]
+        public void KycUpdateAt_IsObsoleteAsAWarningNamingUpdatedAt()
+        {
+            var obsolete = typeof(KycDetails).GetProperty("UpdateAt")!.GetCustomAttribute<ObsoleteAttribute>();
+
+            Assert.NotNull(obsolete);
+            Assert.False(obsolete!.IsError);
+            Assert.Contains(nameof(KycDetails.UpdatedAt), obsolete.Message);
+            Assert.Contains("future major version", obsolete.Message);
+            Assert.Contains("DEV-149310", obsolete.Message);
+        }
+
+        [Fact]
         public void ExternalStatusCheckout_IsObsoleteAsAWarning()
         {
             var obsolete = typeof(ExternalStatusType).GetField(nameof(ExternalStatusType.Checkout))!.GetCustomAttribute<ObsoleteAttribute>();

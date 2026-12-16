@@ -8,8 +8,9 @@ using Xunit;
 namespace Riskified.SDK.Tests.Model.OrderElements
 {
     /// <summary>
-    /// Step 3.5: keys whose documented spelling differs from what the SDK sent go out under both names,
-    /// except with the compatibility switch on, which sends only the 5.6.x name.
+    /// Step 3.5: renamed keys go out under both names, except with the compatibility switch on, which sends
+    /// only the 5.6.x name. For KYC, <c>updated_at</c> is the correct name and <c>update_at</c> the deprecated
+    /// one, sent only for compatibility until phase 2 of DEV-149310.
     /// </summary>
     public class RenamedKeysTests
     {
@@ -40,12 +41,24 @@ namespace Riskified.SDK.Tests.Model.OrderElements
         }
 
         [Fact]
-        public void Kyc_SendsBothSpellings()
+        public void Kyc_UpdatedAt_SendsBothKeysWithTheSameValue()
         {
             var json = Serialize(new KycDetails { UpdatedAt = UpdatedAt });
 
-            Assert.Equal("2025-11-01T10:00:00-05:00", json["update_at"]!.Value<string>());
             Assert.Equal("2025-11-01T10:00:00-05:00", json["updated_at"]!.Value<string>());
+            Assert.Equal("2025-11-01T10:00:00-05:00", json["update_at"]!.Value<string>());
+        }
+
+        [Fact]
+        public void Kyc_UpdatedAtClearedAfterBeingSet_SendsNeitherKey()
+        {
+            var kyc = new KycDetails { UpdatedAt = UpdatedAt };
+            kyc.UpdatedAt = null;
+
+            var json = Serialize(kyc);
+
+            Assert.Null(json["updated_at"]);
+            Assert.Null(json["update_at"]);
         }
 
         [Fact]
@@ -98,17 +111,28 @@ namespace Riskified.SDK.Tests.Model.OrderElements
             Assert.Equal(74, ride.AuthorizedPayment);
         }
 
+        // The one test that uses the obsolete UpdateAt alias on purpose (CS0618 is suppressed for this project).
         [Fact]
-        public void Kyc_UpdateAtSharesTheValueWithUpdatedAt()
+        public void Kyc_ObsoleteUpdateAtSharesTheValueWithUpdatedAt()
         {
             var kyc = new KycDetails { UpdateAt = UpdatedAt };
 
             Assert.Equal(UpdatedAt, kyc.UpdatedAt);
+            Assert.Equal(UpdatedAt, kyc.UpdateAt);
 
             var json = Serialize(kyc);
 
-            Assert.Equal("2025-11-01T10:00:00-05:00", json["update_at"]!.Value<string>());
             Assert.Equal("2025-11-01T10:00:00-05:00", json["updated_at"]!.Value<string>());
+            Assert.Equal("2025-11-01T10:00:00-05:00", json["update_at"]!.Value<string>());
+
+            var later = UpdatedAt.AddDays(1);
+            kyc.UpdatedAt = later;
+
+            Assert.Equal(later, kyc.UpdateAt);
+
+            kyc.UpdateAt = null;
+
+            Assert.Null(kyc.UpdatedAt);
         }
 
         [Theory]

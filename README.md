@@ -23,7 +23,8 @@ If you wish to send your own data, change the model object (Order) in the `Gener
 * `billing_address` and `shipping_address` are arrays (except on `/checkout_denied`, which documents a single object). Use the new `BillingAddresses` / `ShippingAddresses` for more than one address; `BillingAddress` / `ShippingAddress` set the first one.
 * `charge_free_payment_details` is an array, with the new `ChargeFreePaymentDetailsList`.
 * On `/checkout_denied`, an order-level `AuthorizationError` is also sent inside card and wallet payment details that have none of their own.
-* `dropoff_latitude`, `authorized_payment` and KYC `update_at` are sent alongside the old `dropoff_latitiude`, `authorized_payments` and `updated_at`.
+* `dropoff_latitude` and `authorized_payment` are sent alongside the old `dropoff_latitiude` and `authorized_payments`.
+* KYC `updated_at` (`KycDetails.UpdatedAt`) is the correct name; use it. The misspelled `update_at` is deprecated: it's still sent alongside `updated_at`, with the same value, only so existing integrations keep working, and it will be removed in a future major version. `KycDetails.UpdateAt` is obsolete; it shares its value with `UpdatedAt`.
 * The `Accept` header is `application/vnd.riskified.com; version=2` again (the OTP endpoint keeps `application/json`).
 
 If your integration depends on the 5.6.x format, set `gateway.UseLegacyWireFormat = true` on your `OrdersGateway` while you move over. It's obsolete and will be removed in 6.0.0.
